@@ -1,7 +1,13 @@
 package net.md_5.bungee.nbt;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.md_5.bungee.nbt.exception.NBTFormatException;
+import net.md_5.bungee.nbt.limit.NBTLimiter;
 import net.md_5.bungee.nbt.type.ByteArrayTag;
 import net.md_5.bungee.nbt.type.ByteTag;
 import net.md_5.bungee.nbt.type.CompoundTag;
@@ -243,5 +250,25 @@ public class NBTTagTest
         map2.put( "", new EndTag() );
         CompoundTag compoundTag2 = new CompoundTag( map2 );
         assertThrows( NBTFormatException.class, () -> Tag.toByteArray( compoundTag2 ) );
+    }
+
+    @Test
+    public void testNamedEndTag() throws IOException
+    {
+        // vanilla writes and reads no name for an end tag
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        new NamedTag( "ignored", EndTag.INSTANCE ).write( new DataOutputStream( out ) );
+        assertArrayEquals( new byte[]
+        {
+            Tag.END
+        }, out.toByteArray() );
+
+        DataInputStream in = new DataInputStream( new ByteArrayInputStream( new byte[]
+        {
+            Tag.END, 1, 2
+        } ) );
+        NamedTag read = Tag.readNamedTag( in, NBTLimiter.unlimitedSize() );
+        assertInstanceOf( EndTag.class, read.getTag() );
+        assertEquals( 2, in.available() );
     }
 }

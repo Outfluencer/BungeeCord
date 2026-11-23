@@ -29,7 +29,7 @@ public class ListTag implements TypedTag
     public void read(DataInput input, NBTLimiter limiter) throws IOException
     {
         limiter.push();
-        limiter.countBytes( OBJECT_HEADER + LIST_HEADER + ARRAY_HEADER + Byte.BYTES + Integer.BYTES );
+        limiter.countBytes( OBJECT_HEADER + LIST_HEADER + ARRAY_HEADER + Integer.BYTES );
         listType = input.readByte();
         int length = input.readInt();
 

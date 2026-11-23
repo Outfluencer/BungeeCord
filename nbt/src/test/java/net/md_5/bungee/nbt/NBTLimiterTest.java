@@ -50,4 +50,13 @@ public class NBTLimiterTest
             Tag.fromByteArray( arr, new NBTLimiter( 100, 2 ) );
         } );
     }
+
+    @Test
+    public void testListAccounting() throws Exception
+    {
+        // vanilla accounts 36 bytes for an empty list
+        byte[] arr = Tag.toByteArray( new ListTag( new ArrayList<>(), Tag.END ) );
+        assertDoesNotThrow( () -> Tag.fromByteArray( arr, new NBTLimiter( 36 ) ) );
+        assertThrows( NBTLimitException.class, () -> Tag.fromByteArray( arr, new NBTLimiter( 35 ) ) );
+    }
 }

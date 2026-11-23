@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import net.md_5.bungee.nbt.limit.NBTLimiter;
 import net.md_5.bungee.nbt.type.CompoundTag;
+import net.md_5.bungee.nbt.type.EndTag;
 
 @Data
 @NoArgsConstructor
@@ -30,7 +31,15 @@ public class NamedTag implements Tag
     public void read(DataInput input, NBTLimiter limiter) throws IOException
     {
         byte type = input.readByte();
-        name = CompoundTag.readString( input, limiter );
+        if ( type == Tag.END )
+        {
+            // vanilla does not read a name for end tags
+            name = "";
+            tag = EndTag.INSTANCE;
+            return;
+        }
+        // vanilla skips the root name without accounting it
+        name = input.readUTF();
         tag = Tag.readById( type, input, limiter );
     }
 
@@ -46,7 +55,10 @@ public class NamedTag implements Tag
         Preconditions.checkNotNull( tag, "tag cannot be null" );
 
         output.writeByte( tag.getId() );
-        CompoundTag.writeString( name, output );
-        tag.write( output );
+        if ( tag.getId() != Tag.END )
+        {
+            CompoundTag.writeString( name, output );
+            tag.write( output );
+        }
     }
 }

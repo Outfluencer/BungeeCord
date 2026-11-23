@@ -237,4 +237,12 @@ public class TagUtilTest
 
         System.out.println( "Time passed: " + ( end - start ) + "ms" );
     }
+
+    @Test
+    public void testWrapperShapedCompoundInList()
+    {
+        // vanilla wraps compounds that look like a wrapper, so they survive unwrapping
+        testDissembleReassemble( "[{\"\":\"x\"},{\"a\":\"y\"}]" );
+        testDissembleReassemble( "[{\"\":\"x\"},\"y\"]" );
+    }
 }

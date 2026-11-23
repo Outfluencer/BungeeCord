@@ -223,7 +223,8 @@ public final class TagUtil
                     for ( JsonElement jsonEl : jsonArray )
                     {
                         TypedTag subTag = fromJson( jsonEl );
-                        if ( listType == Tag.COMPOUND && !( subTag instanceof CompoundTag ) )
+                        // vanilla also wraps compounds that look like a wrapper, otherwise they would be unwrapped on read
+                        if ( listType == Tag.COMPOUND && ( !( subTag instanceof CompoundTag ) || isWrapper( (CompoundTag) subTag ) ) )
                         {
                             CompoundTag wrapper = new CompoundTag( new LinkedHashMap<>() );
                             wrapper.getValue().put( "", subTag );
@@ -328,5 +329,10 @@ public final class TagUtil
             default:
                 throw new IllegalArgumentException( "Unknown NBT tag: " + tag );
         }
+    }
+
+    private static boolean isWrapper(CompoundTag compound)
+    {
+        return compound.getValue().size() == 1 && compound.getValue().containsKey( "" );
     }
 }
